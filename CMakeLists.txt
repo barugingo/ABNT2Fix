@@ -15,6 +15,10 @@ include("$ENV{COMMONLIB_SSE_FOLDER}/cmake/CommonLibSSE.cmake")
 
 add_commonlibsse_plugin(${PROJECT_NAME}
   SOURCES src/Plugin.cpp src/Keyboard.cpp src/Menu.cpp)
+# CommonLib headers need the standard library included first.
+target_precompile_headers(${PROJECT_NAME} PRIVATE <SKSE/Impl/PCH.h>)
+# These two use <windows.h> and must not see the CommonLib headers.
+set_source_files_properties(src/Keyboard.cpp src/Menu.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_compile_definitions(${PROJECT_NAME} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
