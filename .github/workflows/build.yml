@@ -1,0 +1,29 @@
+name: Build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get CommonLibSSE-NG and vcpkg
+        run: |
+          git clone --depth 1 https://github.com/CharmedBaryon/CommonLibSSE-NG ../CommonLibSSE-NG
+          git clone https://github.com/microsoft/vcpkg ../vcpkg
+          ../vcpkg/bootstrap-vcpkg.bat
+
+      - name: Build
+        shell: bash
+        run: |
+          export COMMONLIB_SSE_FOLDER="$(cygpath -m "$PWD/../CommonLibSSE-NG")"
+          cmake -B build -S . -G "Visual Studio 17 2022" -A x64 \
+            -DCMAKE_TOOLCHAIN_FILE="$(cygpath -m "$PWD/../vcpkg/scripts/buildsystems/vcpkg.cmake")" \
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build build --config Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ABNT2Fix
+          path: build/Release/ABNT2Fix.dll
