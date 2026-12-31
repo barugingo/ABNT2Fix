@@ -1,6 +1,9 @@
 {
   "name": "abnt2fix",
-  "version-string": "0.1.0",
-  "dependencies": ["spdlog", "rapidcsv"],
-  "builtin-baseline": "fc3f61366102c1f0d4547c06d03c523bb18c13a7"
+  "version-string": "0.2.0",
+  "dependencies": [
+    "directxmath", "directxtk", "fmt", "nlohmann-json", "rapidcsv",
+    "simpleini", "spdlog", "toml11", "xbyak"
+  ],
+  "builtin-baseline": "ee12231b20c95013c6638d845d04c91559a1d1ff"
 }

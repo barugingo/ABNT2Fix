@@ -79,13 +79,18 @@ namespace {
 }
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
-    SKSE::Init(skse);
+    SKSE::Init(skse, { .log = false, .trampoline = true, .trampolineSize = 64 });
     SetupLog();
     Keyboard::LoadSettings();
+    SKSE::log::info("Game version {}", REL::Module::get().version().string());
 
-    SKSE::AllocTrampoline(64);
+    // Only patch if there really is a call instruction (E8) at the expected place.
     REL::Relocation<std::uintptr_t> dispatch{ REL::RelocationID(67315, 68617), 0x7B };
-    DispatchHook::func = SKSE::GetTrampoline().write_call<5>(dispatch.address(), DispatchHook::thunk);
+    if (*reinterpret_cast<const std::uint8_t*>(dispatch.address()) == 0xE8) {
+        DispatchHook::func = SKSE::GetTrampoline().write_call<5>(dispatch.address(), DispatchHook::thunk);
+    } else {
+        SKSE::log::error("Button hook not installed: unexpected code at the call site. Home/Insert fix is off.");
+    }
 
     SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
     SKSE::log::info("ABNT2Fix loaded");
