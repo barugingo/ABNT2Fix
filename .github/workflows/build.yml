@@ -9,7 +9,7 @@ jobs:
 
       - name: Get CommonLibSSE-NG and vcpkg
         run: |
-          git clone --depth 1 https://github.com/CharmedBaryon/CommonLibSSE-NG ../CommonLibSSE-NG
+          git clone --depth 1 --branch v12.1.0 https://github.com/alandtse/CommonLibVR ../CommonLibSSE-NG
           git clone https://github.com/microsoft/vcpkg ../vcpkg
           ../vcpkg/bootstrap-vcpkg.bat
 
