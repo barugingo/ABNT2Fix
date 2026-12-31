@@ -22,6 +22,7 @@ namespace {
         Toggle("Type using the Windows layout (accents, c-cedilla)", g_settings.fixText);
         Toggle("Fix Home / End / Insert / Delete / arrows", g_settings.fixNavKeys);
         Toggle("Always use ABNT2, whatever Windows is set to", g_settings.forceAbnt2);
+        Toggle("Show ABNT2 key names in the Controls menu", g_settings.fixNames);
         Toggle("Write key presses to the log", g_settings.logKeys);
         ImGuiMCP::TextWrapped("Turn logging off after testing: it records what you type.");
 

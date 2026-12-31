@@ -8,6 +8,7 @@ struct Settings {
     std::atomic<bool> fixNavKeys{ true };
     std::atomic<bool> forceAbnt2{ false };
     std::atomic<bool> logKeys{ false };
+    std::atomic<bool> fixNames{ true };
 };
 
 struct Status {
@@ -25,6 +26,7 @@ inline Status g_status;
 namespace Keyboard {
     void LoadSettings();
     void SaveSettings();
+    bool IsBrazilianLayout();
     // Returns 1 and writes one UTF-16 unit to out, 0 for no character (including a pending dead key).
     int Translate(std::uint32_t scanCode, wchar_t* out, int outSize);
     // Returns the DirectInput code the key really has.

@@ -37,6 +37,64 @@ namespace {
         g_status.textHook = true;
     }
 
+    // Key names: the Controls menu picks its key picture by the key's name, and the game
+    // assigns names by US position. Unknown names are shown as plain text.
+    struct KeyName {
+        std::uint32_t code;    // key to rename
+        std::uint32_t from;    // borrow this key's original name (and picture), or 0
+        const char* text;      // otherwise show this text
+    };
+    constexpr KeyName kKeyNames[] = {
+        { 0x1A, 0, "\u00B4 `" },  { 0x1B, 0x1A, nullptr },  { 0x28, 0, "~ ^" },
+        { 0x2B, 0x1B, nullptr },  { 0x27, 0, "\u00C7" },      { 0x35, 0x27, nullptr },
+        { 0x73, 0x35, nullptr },  { 0x56, 0x2B, nullptr },  { 0xB5, 0, "Num /" },
+    };
+
+    void SyncKeyNames() {
+        static RE::BSFixedString originals[std::size(kKeyNames)];
+        static bool saved = false;
+        static bool applied = false;
+
+        const bool wanted = g_settings.fixNames && Keyboard::IsBrazilianLayout();
+        if (wanted == applied) return;
+
+        auto* manager = RE::BSInputDeviceManager::GetSingleton();
+        RE::BSInputDevice* keyboard = manager ? manager->GetKeyboard() : nullptr;
+        if (!keyboard) return;
+        auto& buttons = keyboard->GetRuntimeData().deviceButtons;
+
+        const auto find = [&](std::uint32_t code) -> RE::BSInputDevice::InputButton* {
+            const auto it = buttons.find(code);
+            return it != buttons.end() ? it->second : nullptr;
+        };
+
+        // Save every original first, because keys borrow each other's names.
+        if (!saved) {
+            for (std::size_t i = 0; i < std::size(kKeyNames); ++i) {
+                if (const auto* button = find(kKeyNames[i].code)) originals[i] = button->name;
+            }
+            saved = true;
+        }
+
+        for (std::size_t i = 0; i < std::size(kKeyNames); ++i) {
+            const auto& entry = kKeyNames[i];
+            auto* button = find(entry.code);
+            if (!button) continue;
+
+            RE::BSFixedString name = originals[i];
+            if (wanted && entry.text) {
+                name = entry.text;
+            } else if (wanted) {
+                for (std::size_t j = 0; j < std::size(kKeyNames); ++j) {
+                    if (kKeyNames[j].code == entry.from) name = originals[j];
+                }
+            }
+            SKSE::log::info("key 0x{:02X}: '{}' -> '{}'", entry.code, button->name.c_str(), name.c_str());
+            button->name = name;
+        }
+        applied = wanted;
+    }
+
     // Buttons: correct the key code before menus and controls see the event.
     struct DispatchHook {
         static void thunk(RE::BSTEventSource<RE::InputEvent*>* source, RE::InputEvent* const* events) {
@@ -55,6 +113,7 @@ namespace {
                     }
                 }
             }
+            SyncKeyNames();
             func(source, events);
         }
         static inline REL::Relocation<decltype(thunk)> func;
@@ -73,6 +132,7 @@ namespace {
         if (message->type == SKSE::MessagingInterface::kDataLoaded) {
             // Late on purpose, so other plugins have already applied their patches.
             InstallTextHook();
+            SyncKeyNames();
             Menu::Register();
         }
     }

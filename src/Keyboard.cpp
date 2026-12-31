@@ -59,6 +59,7 @@ void Keyboard::LoadSettings() {
     g_settings.fixNavKeys = Read(L"FixNavKeys", true);
     g_settings.forceAbnt2 = Read(L"ForceABNT2", false);
     g_settings.logKeys = Read(L"LogKeys", false);
+    g_settings.fixNames = Read(L"FixKeyNames", true);
 }
 
 void Keyboard::SaveSettings() {
@@ -66,6 +67,12 @@ void Keyboard::SaveSettings() {
     Write(L"FixNavKeys", g_settings.fixNavKeys);
     Write(L"ForceABNT2", g_settings.forceAbnt2);
     Write(L"LogKeys", g_settings.logKeys);
+    Write(L"FixKeyNames", g_settings.fixNames);
+}
+
+bool Keyboard::IsBrazilianLayout() {
+    // 0x0416 = Portuguese (Brazil)
+    return (reinterpret_cast<std::uintptr_t>(Layout()) & 0xFFFF) == 0x0416;
 }
 
 int Keyboard::Translate(std::uint32_t scanCode, wchar_t* out, int outSize) {
