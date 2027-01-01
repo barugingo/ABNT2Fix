@@ -1,5 +1,12 @@
 name: Build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -23,7 +30,25 @@ jobs:
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake --build build --config Release
 
+      - name: Assemble mod folder
+        shell: bash
+        run: |
+          mkdir -p package/SKSE/Plugins
+          cp build/Release/ABNT2Fix.dll package/SKSE/Plugins/
+          cp -r Interface package/
+
       - uses: actions/upload-artifact@v4
         with:
           name: ABNT2Fix
-          path: build/Release/ABNT2Fix.dll
+          path: package
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="ABNT2Fix-$GITHUB_REF_NAME.zip"
+          (cd package && 7z a "../$zip" SKSE Interface)
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
