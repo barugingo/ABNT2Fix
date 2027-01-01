@@ -9,6 +9,7 @@ struct Settings {
     std::atomic<bool> forceAbnt2{ false };
     std::atomic<bool> logKeys{ false };
     std::atomic<bool> fixNames{ true };
+    std::atomic<int> iconStyle{ 0 };  // 0 automatic, 1 vanilla, 2 Vel'dun
 };
 
 struct Status {
@@ -35,6 +36,11 @@ namespace Keyboard {
 
 // Implemented in Menu.cpp
 namespace Menu {
+    void Register();
+}
+
+// Implemented in Icons.cpp
+namespace Icons {
     void Register();
 }
 

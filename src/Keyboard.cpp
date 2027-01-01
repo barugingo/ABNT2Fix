@@ -60,6 +60,7 @@ void Keyboard::LoadSettings() {
     g_settings.forceAbnt2 = Read(L"ForceABNT2", false);
     g_settings.logKeys = Read(L"LogKeys", false);
     g_settings.fixNames = Read(L"FixKeyNames", true);
+    g_settings.iconStyle = static_cast<int>(GetPrivateProfileIntW(L"General", L"IconStyle", 0, kIni));
 }
 
 void Keyboard::SaveSettings() {
@@ -68,6 +69,7 @@ void Keyboard::SaveSettings() {
     Write(L"ForceABNT2", g_settings.forceAbnt2);
     Write(L"LogKeys", g_settings.logKeys);
     Write(L"FixKeyNames", g_settings.fixNames);
+    WritePrivateProfileStringW(L"General", L"IconStyle", std::to_wstring(g_settings.iconStyle.load()).c_str(), kIni);
 }
 
 bool Keyboard::IsBrazilianLayout() {

@@ -14,7 +14,8 @@ add_subdirectory("$ENV{COMMONLIB_SSE_FOLDER}" CommonLibSSE EXCLUDE_FROM_ALL)
 include("$ENV{COMMONLIB_SSE_FOLDER}/cmake/CommonLibSSE.cmake")
 
 add_commonlibsse_plugin(${PROJECT_NAME}
-  SOURCES src/Plugin.cpp src/Keyboard.cpp src/Menu.cpp)
+  SOURCES src/Plugin.cpp src/Keyboard.cpp src/Menu.cpp src/Icons.cpp)
+
 # CommonLib headers need the standard library included first.
 target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h)
 # These two use <windows.h> and must not see the CommonLib headers.

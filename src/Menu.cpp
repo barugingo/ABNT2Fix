@@ -24,6 +24,15 @@ namespace {
         Toggle("Always use ABNT2, whatever Windows is set to", g_settings.forceAbnt2);
         Toggle("Show ABNT2 key names in the Controls menu", g_settings.fixNames);
         Toggle("Write key presses to the log", g_settings.logKeys);
+
+        ImGuiMCP::Text("Key icons (reopen the journal to apply):");
+        const char* styles[] = { "Detect automatically", "Vanilla", "Vel'dun" };
+        for (int i = 0; i < 3; ++i) {
+            if (ImGuiMCP::RadioButton(styles[i], g_settings.iconStyle == i)) {
+                g_settings.iconStyle = i;
+                Keyboard::SaveSettings();
+            }
+        }
         ImGuiMCP::TextWrapped("Turn logging off after testing: it records what you type.");
 
         ImGuiMCP::Separator();

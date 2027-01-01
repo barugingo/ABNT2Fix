@@ -134,6 +134,7 @@ namespace {
             InstallTextHook();
             SyncKeyNames();
             Menu::Register();
+            Icons::Register();
         }
     }
 }
